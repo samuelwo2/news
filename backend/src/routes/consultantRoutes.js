@@ -7,7 +7,7 @@ const {
   markAsRead,
   getOnlineConsultants,
   startChatSession
-} = require('../controllers/consultantController');
+} = require('../controller/consultantController');
 const { protect } = require('../middleware/auth');
 const { admin } = require('../middleware/admin');
 

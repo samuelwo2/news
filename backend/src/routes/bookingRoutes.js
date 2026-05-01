@@ -5,7 +5,7 @@ const {
   getUserBookings, 
   cancelBooking, 
   getAvailableSlots 
-} = require('../controllers/bookingController');
+} = require('../controller/bookingController');
 const { protect } = require('../middleware/auth');
 
 const router = express.Router();

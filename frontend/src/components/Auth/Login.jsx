@@ -36,9 +36,7 @@ const Login = () => {
       if (success) {
         console.log('Login successful, redirecting...');
         // Chuyển về trang chủ
-        navigate('/');
-        // Force reload để cập nhật navbar
-        window.location.reload();
+
       }
     } catch (error) {
       console.error('Login error:', error);

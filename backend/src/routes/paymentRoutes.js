@@ -3,7 +3,7 @@ const express = require('express');
 const { 
   createPayment, 
   getPaymentStatus
-} = require('../controllers/paymentController');
+} = require('../controller/paymentController');
 const { protect } = require('../middleware/auth');
 const { admin } = require('../middleware/admin');
 

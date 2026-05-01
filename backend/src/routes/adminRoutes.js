@@ -3,7 +3,7 @@ const {
   getAllBookings, 
   updateBookingStatus, 
   getDashboardStats 
-} = require('../controllers/adminController');
+} = require('../controller/adminController');
 const { protect } = require('../middleware/auth');
 const { admin } = require('../middleware/admin');
 
