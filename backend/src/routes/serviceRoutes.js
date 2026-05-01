@@ -2,6 +2,7 @@ const express = require('express');
 const Service = require('../models/Service');
 const { protect } = require('../middleware/auth');
 const { admin } = require('../middleware/admin');
+const { getPopularServices } = require('../controller/serviceController');
 
 const router = express.Router();
 
@@ -14,7 +15,7 @@ router.get('/', async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
-
+router.get('/popular', getPopularServices);
 // Get single service
 router.get('/:id', async (req, res) => {
   try {

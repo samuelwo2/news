@@ -11,7 +11,7 @@ const MyBookings = () => {
   useEffect(() => {
     fetchBookings();
   }, []);
-
+  
   const fetchBookings = async () => {
     try {
       const response = await axios.get('http://localhost:2000/api/bookings/my-bookings');

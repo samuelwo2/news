@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaEnvelope, FaLock } from 'react-icons/fa';
 import axios from 'axios';
@@ -9,13 +9,13 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, user } = useAuth(); // Lấy user từ context
+  const { login, user } = useAuth();
   const navigate = useNavigate();
 
-  // Nếu đã đăng nhập, chuyển hướng
-  React.useEffect(() => {
+  // Nếu đã đăng nhập, chuyển hướng về trang chủ
+  useEffect(() => {
     if (user) {
-      console.log('User already logged in:', user);
+      console.log('User already logged in, redirecting to home');
       navigate('/');
     }
   }, [user, navigate]);
@@ -34,9 +34,8 @@ const Login = () => {
       const success = await login(email, password);
       
       if (success) {
-        console.log('Login successful, redirecting...');
-        // Chuyển về trang chủ
-
+        console.log('Login successful, redirecting to home...');
+        navigate('/');  // ← THÊM DÒNG NÀY
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -113,24 +112,6 @@ const Login = () => {
             </button>
           </div>
         </form>
-        
-        {/* Test connection button */}
-        <div className="text-center">
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                const res = await axios.get('http://localhost:2000/');
-                toast.success(`Kết nối thành công! Backend đang chạy: ${res.data.message}`);
-              } catch (err) {
-                toast.error('Không thể kết nối backend. Vui lòng kiểm tra backend đã chạy chưa?');
-              }
-            }}
-            className="text-sm text-gray-500 hover:text-pink-600"
-          >
-            Kiểm tra kết nối backend
-          </button>
-        </div>
       </div>
     </div>
   );

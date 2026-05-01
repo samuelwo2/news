@@ -2,14 +2,17 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
+// Import middleware
+const { protect } = require('./src/middleware/auth');
+
 const app = express();
 
-// ============ MIDDLEWARE (phải đặt TRƯỚC routes) ============
+// ============ MIDDLEWARE ============
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Logging middleware chi tiết
+// Logging middleware
 app.use((req, res, next) => {
   console.log(`\n[${new Date().toLocaleString()}] ${req.method} ${req.url}`);
   if (req.body && Object.keys(req.body).length > 0) {
@@ -22,10 +25,7 @@ app.use((req, res, next) => {
 const MONGODB_URI = 'mongodb://localhost:27017/booking_nails';
 console.log('🔄 Đang kết nối MongoDB...');
 
-mongoose.connect(MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
+mongoose.connect(MONGODB_URI)
 .then(() => {
   console.log('✅ MongoDB connected successfully!');
   console.log(`📁 Database: ${mongoose.connection.name}`);
@@ -35,7 +35,7 @@ mongoose.connect(MONGODB_URI, {
   process.exit(1);
 });
 
-// ============ IMPORT ROUTES (SAU khi kết nối DB) ============
+// ============ IMPORT ROUTES ============
 const authRoutes = require('./src/routes/authRoutes');
 const bookingRoutes = require('./src/routes/bookingRoutes');
 const serviceRoutes = require('./src/routes/serviceRoutes');
@@ -51,8 +51,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/consultant', consultantRoutes);
 
-// ============ TEST ROUTES (dùng model từ file models/User.js) ============
-// Route chào mừng cho đường dẫn gốc
+// ============ TEST ROUTES ============
 app.get('/', (req, res) => {
   res.json({
     message: 'Chào mừng đến với Booking Nails API!',
@@ -71,6 +70,20 @@ app.get('/', (req, res) => {
     }
   });
 });
+
+// Route test token (đã import protect ở trên)
+app.get('/api/test-token', protect, (req, res) => {
+  res.json({ 
+    success: true, 
+    message: 'Token is valid!', 
+    user: {
+      id: req.user._id,
+      email: req.user.email,
+      role: req.user.role
+    }
+  });
+});
+
 const User = require('./src/models/User');
 
 app.get('/api/users', async (req, res) => {

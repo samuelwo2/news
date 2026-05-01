@@ -86,26 +86,35 @@ const cancelBooking = async (req, res) => {
 
 const getAvailableSlots = async (req, res) => {
   try {
-    const { date } = req.query;
+    const { date, serviceId } = req.query;
+    
+    // Lấy tất cả slot đang active
     const slots = await Slot.find({ isActive: true });
     
-    // Get booked slots for the selected date
+    // Lấy các booking đã đặt trong ngày
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+    
     const bookings = await Booking.find({
-      bookingDate: new Date(date),
+      bookingDate: { $gte: startOfDay, $lte: endOfDay },
       status: { $in: ['pending', 'confirmed'] }
     });
-
+    
     const bookedSlotIds = bookings.map(b => b.slot.toString());
     
     const availableSlots = slots.map(slot => ({
-      ...slot.toObject(),
+      _id: slot._id,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
       isAvailable: !bookedSlotIds.includes(slot._id.toString())
     }));
-
+    
     res.json(availableSlots);
   } catch (error) {
+    console.error('Error in getAvailableSlots:', error);
     res.status(500).json({ message: error.message });
   }
 };
-
 module.exports = { createBooking, getUserBookings, cancelBooking, getAvailableSlots };

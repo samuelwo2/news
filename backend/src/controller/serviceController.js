@@ -188,32 +188,57 @@ const deleteService = async (req, res) => {
   }
 };
 
+
 // @desc    Get popular services
 // @route   GET /api/services/popular
 // @access  Public
 const getPopularServices = async (req, res) => {
   try {
+    // Kiểm tra nếu chưa có booking nào, trả về tất cả service
+    const bookingCount = await Booking.countDocuments({ status: 'completed' });
+    
+    if (bookingCount === 0) {
+      // Nếu chưa có booking nào, trả về 6 service đầu tiên
+      const services = await Service.find({ isActive: true }).limit(6);
+      return res.json({
+        success: true,
+        data: services
+      });
+    }
+    
+    // Nếu có booking, tính theo số lượng đặt
     const popularServices = await Booking.aggregate([
       { $match: { status: 'completed' } },
       { $group: { _id: '$service', count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 6 },
       { $lookup: { from: 'services', localField: '_id', foreignField: '_id', as: 'service' } },
-      { $unwind: '$service' }
+      { $unwind: '$service' },
+      { $replaceRoot: { newRoot: '$service' } }
     ]);
 
     res.json({
       success: true,
-      data: popularServices.map(item => item.service)
+      data: popularServices
     });
   } catch (error) {
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error fetching popular services' 
-    });
+    console.error('Error in getPopularServices:', error);
+    // Fallback: trả về danh sách service thường
+    try {
+      const services = await Service.find({ isActive: true }).limit(6);
+      res.json({
+        success: true,
+        data: services
+      });
+    } catch (fallbackError) {
+      res.status(500).json({ 
+        success: false, 
+        message: 'Error fetching popular services',
+        error: error.message 
+      });
+    }
   }
 };
-
 // @desc    Get services by category
 // @route   GET /api/services/category/:category
 // @access  Public

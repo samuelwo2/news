@@ -44,24 +44,22 @@ export const AuthProvider = ({ children }) => {
       console.log('Login response:', response.data);
       
       const { token, ...userData } = response.data;
-      
+      if (!token) {
+      console.error('No token in response!');
+      toast.error('Không nhận được token từ server');
+      return false;
+     }
       // Lưu token
       localStorage.setItem('token', token);
-      
-      // Set axios header
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      
-      // Cập nhật user state
-      setUser(userData);
-      
       toast.success('Đăng nhập thành công!');
-      return true;
-    } catch (error) {
-      console.error('Login error:', error);
-      toast.error(error.response?.data?.message || 'Đăng nhập thất bại');
-      return false;
-    }
-  };
+    return true;
+  } catch (error) {
+    console.error('Login error:', error);
+    toast.error(error.response?.data?.message || 'Đăng nhập thất bại');
+    return false;
+  }
+};
+      // Set axios header
 
   const register = async (userData) => {
     try {
