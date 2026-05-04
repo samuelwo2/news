@@ -52,5 +52,33 @@ const getPaymentStatus = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+// Thêm hàm này vào cuối file
+const confirmPayment = async (req, res) => {
+  try {
+    const { bookingId, transactionId } = req.body;
+    
+    const payment = await Payment.findOne({ booking: bookingId });
+    if (!payment) {
+      return res.status(404).json({ message: 'Payment not found' });
+    }
+    
+    payment.status = 'paid';
+    payment.paidAt = new Date();
+    payment.transactionId = transactionId;
+    await payment.save();
+    
+    // Update booking status
+    const booking = await Booking.findById(bookingId);
+    if (booking) {
+      booking.status = 'confirmed';
+      await booking.save();
+    }
+    
+    res.json({ message: 'Payment confirmed successfully', payment });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
-module.exports = { createPayment, getPaymentStatus };
+module.exports = { createPayment, getPaymentStatus, confirmPayment };
+

@@ -117,4 +117,47 @@ const getAvailableSlots = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-module.exports = { createBooking, getUserBookings, cancelBooking, getAvailableSlots };
+
+// ⭐ THÊM HÀM NÀY - QUAN TRỌNG
+const getBookingById = async (req, res) => {
+  try {
+    console.log('🔍 Fetching booking by ID:', req.params.id);
+    
+    const booking = await Booking.findById(req.params.id)
+      .populate('user', 'fullname email phone')
+      .populate('service')
+      .populate('slot');
+    
+    if (!booking) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Không tìm thấy lịch đặt' 
+      });
+    }
+
+    // Check if user owns this booking or is admin
+    if (booking.user._id.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ 
+        success: false,
+        message: 'Bạn không có quyền xem lịch đặt này' 
+      });
+    }
+
+    res.json(booking);
+  } catch (error) {
+    console.error('Error in getBookingById:', error);
+    res.status(500).json({ 
+      success: false,
+      message: error.message 
+    });
+  }
+};
+
+// ⭐ EXPORT ĐÚNG CÁCH
+module.exports = { 
+  createBooking, 
+  getUserBookings, 
+  cancelBooking, 
+  getAvailableSlots,
+  getBookingById  // PHẢI CÓ DÒNG NÀY
+};

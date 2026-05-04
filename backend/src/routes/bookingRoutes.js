@@ -1,19 +1,26 @@
 const express = require('express');
-// SỬA: controller -> controllers
+// ⭐ KIỂM TRA ĐƯỜNG DẪN IMPORT ĐÚNG
 const { 
   createBooking, 
   getUserBookings, 
   cancelBooking, 
-  getAvailableSlots 
+  getAvailableSlots,
+  getBookingById  // PHẢI IMPORT ĐÚNG TÊN
 } = require('../controller/bookingController');
 const { protect } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Tất cả routes đều cần authentication
 router.use(protect);
-router.post('/', createBooking);
+
+// Các route cụ thể - đặt TRƯỚC route có tham số
 router.get('/my-bookings', getUserBookings);
-router.put('/:id/cancel', cancelBooking);
 router.get('/available-slots', getAvailableSlots);
+router.post('/', createBooking);
+router.put('/:id/cancel', cancelBooking);
+
+// ⭐ Route có tham số - đặt SAU CÙNG
+router.get('/:id', getBookingById);
 
 module.exports = router;

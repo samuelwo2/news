@@ -13,7 +13,7 @@ import Register from './components/Auth/Register';
 import BookingForm from './components/Booking/BookingForm';
 import PaymentGateway from './components/Payment/PaymentGateway';
 import ConsultantChat from './components/Consultant/ConsultantChat';
-import AdminDashboard from './components/Admin/AdminDashboard';
+import AdminDashboard from './components/admin/AdminDashboard';
 import BookingSuccess from './components/Booking/BookingSuccess';
 
 const PrivateRoute = ({ children, adminOnly = false }) => {
